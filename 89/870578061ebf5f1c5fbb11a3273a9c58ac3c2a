@@ -1,0 +1,21 @@
+config.c
+  s_d708c8518b6833::t_28673608008596 2672
+  s_d708c8518b6833::t_7035315f2a3ed3 2617-2631
+  s_d708c8518b6833::t_4ea5ebc3b3d1f8 2597
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "89870578061ebf5f1c5fbb11a3273a9c58ac3c2a",
+  "prompts": {},
+  "sessions": {
+    "s_d708c8518b6833": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "380c7076-6201-4416-a75a-1d5354d2a120",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "RISHAV DEWAN <rishavdewan10@gmail.com>"
+    }
+  }
+}
