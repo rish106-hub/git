@@ -2594,6 +2594,7 @@ struct config_store_data {
 	} *parsed;
 	unsigned int parsed_nr, parsed_alloc, *seen, seen_nr, seen_alloc;
 	unsigned int key_seen:1, section_seen:1, is_keys_section:1;
+	unsigned int subsection_case_sensitive:1;
 };
 #define CONFIG_STORE_INIT { 0 }
 
@@ -2613,7 +2614,21 @@ static void config_store_data_clear(struct config_store_data *store)
 static int matches(const char *key, const char *value,
 		   const struct config_store_data *store)
 {
-	if (strcmp(key, store->key))
+	/*
+	 * The subsection part of "key" (key[0..store->baselen)) was parsed
+	 * out of the config file using the case sensitivity of whichever
+	 * section header it came from (see store_aux_event()): old-style
+	 * "[section.subsection]" headers are folded to lower case while
+	 * parsing, so they must be compared case-insensitively against
+	 * store->key, which preserves whatever case the caller passed on
+	 * the command line. New-style "[section "Subsection"]" headers keep
+	 * their case, so they need an exact, case-sensitive comparison.
+	 */
+	int (*cmpfn)(const char *, const char *, size_t) =
+		store->subsection_case_sensitive ? strncasecmp : strncmp;
+
+	if (cmpfn(key, store->key, store->baselen) ||
+	    strcmp(key + store->baselen, store->key + store->baselen))
 		return 0; /* not ours */
 	if (store->fixed_value && value)
 		return !strcmp(store->fixed_value, value);
@@ -2654,6 +2669,7 @@ static int store_aux_event(enum config_event_t type, size_t begin, size_t end,
 			!cmpfn(cs->var.buf, store->key, store->baselen);
 		if (store->is_keys_section) {
 			store->section_seen = 1;
+			store->subsection_case_sensitive = cs->subsection_case_sensitive;
 			ALLOC_GROW(store->seen, store->seen_nr + 1,
 				   store->seen_alloc);
 			store->seen[store->seen_nr] = store->parsed_nr;

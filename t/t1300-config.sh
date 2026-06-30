@@ -1499,7 +1499,6 @@ test_expect_success 'old-fashioned settings are case insensitive' '
 	EOF
 	q_to_tab >testConfig_expect <<-EOF &&
 	[V.A]
-	r = value1
 	Qr = value2
 	EOF
 	git config -f testConfig_actual "V.A.r" value2 &&
@@ -1511,7 +1510,6 @@ test_expect_success 'old-fashioned settings are case insensitive' '
 	EOF
 	q_to_tab >testConfig_expect <<-EOF &&
 	[V.A]
-	r = value1
 	Qr = value2
 	EOF
 	git config -f testConfig_actual "v.A.r" value2 &&
